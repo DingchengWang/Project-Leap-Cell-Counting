@@ -2,7 +2,7 @@
 from pathlib import Path
 import time
 import numpy as np
-from .statistics import summarize_plane, combine_2x2
+from .statistics import _summarize_plane, _combine_2x2
 from .normalization import new_histogram
 
 
@@ -51,8 +51,11 @@ def scan_source(reader, output, dapi, support, display_channels, *, check_cancel
                 if channel != index:
                     continue
                 step = time.perf_counter()
-                fine = summarize_plane(plane, workers=4)
-                coarse = combine_2x2(fine)
+                # Every plane in this scan has the same original YX shape.
+                # Keep the first exact grids local to this invocation, with no
+                # shared mutable state between scans or independent API calls.
+                fine = _summarize_plane(plane, workers=4, count=counts.get(8))
+                coarse = _combine_2x2(fine, count=counts.get(16))
                 for grid, values in ((8, fine), (16, coarse)):
                     for key in dtypes:
                         arrays[grid][name][key][z] = values[key]

@@ -2,7 +2,9 @@
 
 [中文](methods.zh.md) · [User guide](guide.en.md) · [Repository home](../README.md)
 
-Module **1.0.0** counts accepted cell records assembled from two kinds of observation: DAPI nuclei and independently detected support-channel bodies. A record can contain a nucleus alone, a body alone, or a nucleus–body pair whose original-coordinate evidence establishes a unique association. Each record contributes one to the total when its final state is accepted and it has not been deleted.
+**Cell Counting v1.0.1** uses the same counting method as v1.0.0. The `scientific_version` field in the module’s `runtime.json` therefore remains `1.0.0`.
+
+The module detects nuclei in the DAPI channel and independently detects cell bodies in the support channel. A cell record can contain a nucleus alone, a body alone, or a nucleus and a body that match uniquely in the original image coordinates. Each accepted, non-deleted record contributes one to the total.
 
 Here, an observation is a record of a detected nucleus or body, including its mask, position, and measured evidence. A cell record links observations assigned to the same cell.
 
@@ -10,7 +12,7 @@ Here, an observation is a record of a detected nucleus or body, including its ma
 
 The application supplies one image series and one time point from an unsigned 8-bit or 16-bit multichannel TIFF. The request identifies a DAPI channel, a different support channel, its declared marker, and the channels and colors used for display. Multiplane data require actual X, Y, and Z physical calibration; a genuine single-plane input requires X and Y calibration and is processed with its available planar evidence. The desktop input check also requires square XY sampling for multiplane images.
 
-All scientific masks use the original image grid. Coordinates, physical distances, and source-Z intersections remain tied to that grid. The support marker name records the user's channel declaration; eGFP, Biocytin, ALDH1L1, and custom names use the same analysis rules. Display colors and channel visibility affect the review image only.
+All scientific masks use the original image grid. Coordinates, physical distances, and source-Z intersections remain tied to that grid. The support marker name records the user's channel declaration; eGFP, Biocytin, ALDH1L1, and custom names use the same analysis rules. Display colors and channel visibility affect the review image and the exported overlay. They do not change the detections or segmentation masks.
 
 ## Locate signal across the stack
 
@@ -72,9 +74,11 @@ The cell's per-Z anchor uses a real observation on that layer, preferring body e
 
 Only non-deleted cells with `status="accepted"` contribute to the count. `review_hint="likely_astrocyte"` separates High Likelihood from the remaining review objects when the nuclear support rule passes and the boundary of the algorithm-defined XY search region is the sole remaining limitation. The hint does not accept a cell. The [user guide](guide.en.md) explains the four displayed labels and the actions that change the count.
 
-`labels.npy` and `body-labels.npy` store separate nuclear and body labels on the source ZYX grid. A label integer is meaningful only together with its artifact ID. Cell IDs identify the logical records; the visible `display_no` is regenerated as consecutive count numbers. Manual acceptance preserves the cell ID and original masks. A manual merge receives a new cell ID and retains the parent observations. Delete and undo edit annotations without rewriting the scientific masks.
+`labels.npy` and `body-labels.npy` store separate nuclear and body labels on the source ZYX grid. A label integer is meaningful only together with its artifact ID. Cell IDs identify the logical records; the visible `display_no` is regenerated as consecutive count numbers. Manual acceptance preserves the cell ID and original masks. A manual merge receives a new cell ID and retains the parent observations. Deleting a cell record in the editor or undoing an edit changes the annotations and leaves the segmentation masks intact.
 
-`analysis.json` records the input, model, channel selections, calibration, and label registry; `observations.json` retains source observations and measured associations; diagnostics and work ledgers retain parameters and processing evidence. Confirmed sessions preserve all review states and edit history, while the CSV and numbered PNG contain only the counted cells. See the [identity contract](prototype-d/CELL_IDENTITY.md) for exact persistence fields and the [user guide](guide.en.md) for exported columns.
+`analysis.json` records the image, model, channel selections, calibration, and label registry. `observations.json` retains the source observations and measured associations. The diagnostics and work ledgers record processing parameters and intermediate evidence. Each confirmed session preserves the review state and source associations at the time of confirmation. The task draft stores the undo and redo history separately. Only counted cells appear as rows in the CSV and as numbered markers in the PNG.
+
+In Project Leap v1.0.1, **Delete session images** permanently removes the review projections, composite preview, and nuclear and body label arrays shared by all revisions. The original TIFF and confirmed results remain available. The session records retain references to the deleted files, but no revision of the task can be reopened for review. See [Cell records and label files](prototype-d/CELL_IDENTITY.md) for the stored fields and the [user guide](guide.en.md) for the export columns and storage options.
 
 ## Evidence scope
 
@@ -84,7 +88,7 @@ The thresholds and geometric rules above describe the implemented counting metho
 
 | Operation | Source |
 |---|---|
-| Source statistics and work localization | [`source_scan.py`](../engine/leap_cell_counting/source_scan.py), [`proposals.py`](../engine/leap_cell_counting/proposals.py) |
+| Source statistics and work localization | [`source_scan.py`](../engine/leap_cell_counting/source_scan.py), [`statistics.py`](../engine/leap_cell_counting/statistics.py), [`counting_stats.c`](../native/counting_stats.c), [`proposals.py`](../engine/leap_cell_counting/proposals.py) |
 | Model identity and local inference | [`segmentation.py`](../engine/leap_cell_counting/segmentation.py), [`xy_batch.py`](../engine/leap_cell_counting/xy_batch.py) |
 | Original-volume recovery and repeated observations | [`native_recovery.py`](../engine/leap_cell_counting/native_recovery.py), [`label_store.py`](../engine/leap_cell_counting/label_store.py) |
 | Nuclear support and independent bodies | [`support.py`](../engine/leap_cell_counting/support.py), [`support_discovery.py`](../engine/leap_cell_counting/support_discovery.py), [`body_pipeline.py`](../engine/leap_cell_counting/body_pipeline.py) |

@@ -52,6 +52,11 @@ def summarize_plane(plane,*,workers=4):
     must be consecutive and row strides positive. uint16 byte order is explicit
     to the native kernel. Each call owns its buffers and is thread-safe.
     """
+    return _summarize_plane(plane,workers=workers)
+
+
+def _summarize_plane(plane,*,workers=4,count=None):
+    """Internal scan path: reuse only a count grid from the same source shape."""
     data=np.asarray(plane)
     if data.ndim!=2 or data.dtype.kind!='u' or data.dtype.itemsize not in (1,2) or not data.size:
         raise CountingError('unsupported_statistics_input','原生统计需要非空 uint8/uint16 二维平面。')
@@ -75,10 +80,12 @@ def summarize_plane(plane,*,workers=4):
         little=int(endian=='<' or (endian in ('=','|') and sys.byteorder=='little'))
         status=library.leap_counting_stats_u16(*prefix,little,*outputs)
     if status:raise CountingError('statistics_kernel_failure',f'原生统计输入校验失败：{status}。')
-    rows=np.minimum(8,height-np.arange(shape[0])*8)
-    columns=np.minimum(8,width-np.arange(shape[1])*8)
+    if count is None:
+        rows=np.minimum(8,height-np.arange(shape[0])*8)
+        columns=np.minimum(8,width-np.arange(shape[1])*8)
+        count=(rows[:,None]*columns[None,:]).astype(np.uint16)
     return {'sum':sums,'sum_sq':squares,'max':peaks,
-        'count':(rows[:,None]*columns[None,:]).astype(np.uint16),
+        'count':count,
         'histogram':histogram_rows.sum(axis=0,dtype=np.uint64),'block_size':8,
         'source_shape_yx':[height,width],'source_dtype':str(data.dtype),
         'summary_is_segmentation_input':False}
@@ -86,12 +93,21 @@ def summarize_plane(plane,*,workers=4):
 
 def combine_2x2(summary):
     """Derive exact 16x16 moments from 8x8; never average maxima or variances."""
+    return _combine_2x2(summary)
+
+
+def _combine_2x2(summary,*,count=None):
+    """Internal scan path; a supplied count was derived by this same reducer."""
     if summary.get("block_size")!=8:
         raise CountingError("invalid_statistics_pool","16×16 摘要必须由原始 8×8 摘要合成。")
     result={}
     for name in ('sum','sum_sq','max','count'):
+        if name=='count' and count is not None:
+            result[name]=count
+            continue
         values=np.asarray(summary[name])
-        padded=np.pad(values,((0,values.shape[0]%2),(0,values.shape[1]%2)))
+        padding=((0,values.shape[0]%2),(0,values.shape[1]%2))
+        padded=np.pad(values,padding) if padding[0][1] or padding[1][1] else values
         cells=padded.reshape(padded.shape[0]//2,2,padded.shape[1]//2,2)
         result[name]=(cells.max(axis=(1,3)) if name=='max' else cells.sum(axis=(1,3),dtype=np.uint64)).astype(values.dtype)
     result.update(block_size=16,source_shape_yx=list(summary['source_shape_yx']),source_dtype=summary['source_dtype'],

@@ -2,22 +2,34 @@
 
 [中文](guide.zh.md) · [Methods](methods.en.md) · [Repository home](../README.md) · [Project Leap website](https://dingchengwang.github.io/Project-Leap/en/)
 
-This guide describes Cell Counting **1.0.0** in **Project Leap v1.0.0**. Download the main application from the [Project Leap download page](https://dingchengwang.github.io/Project-Leap/en/downloads/).
+This guide covers **Cell Counting v1.0.1** and shows the English interface in **Project Leap v1.0.1**. The color picker and session image controls described below are features of the desktop app.
 
-## Install and select an image
+## Install or update Cell Counting
 
-1. In Project Leap, open **Modules & Maintenance**, find **Cell Counting**, and click **Install analysis module** if it is not installed. The application also installs the required components. Wait until the button shows **Module ready**, then open **Cell Counting** from the sidebar.
-2. Click **Choose image…**, or drag one `.tif` or `.tiff` file into the input area. Use an 8-bit or 16-bit multichannel fluorescence image containing DAPI and a separate support marker.
-3. If the file contains multiple image series or time points, choose the intended **Image series** and **Time point**.
-4. Check the selected **DAPI counting channel** against the image. The application tries to identify it automatically; choose the correct source channel if it is missing or wrong.
-5. Select a different **Support channel**, then choose its **Support marker**: eGFP, Biocytin, ALDH1L1, or a custom name. Both selections are required and identify the auxiliary signal used to assess bodies and nuclear surroundings. See [Methods](methods.en.md#evidence-scope) for the marker evaluation scope.
-6. Under **Display channels and colors**, select at least one source channel for review. Keep the channels you will need for comparing DAPI and support signal. In each channel's color text field, enter a `#RRGGBB` value or leave it empty to use the default color. You can toggle these selected channels during review.
+[Download Project Leap](https://dingchengwang.github.io/Project-Leap/en/downloads/) for an Apple Silicon Mac running macOS 27 or later. Under **Settings → Language & appearance → Interface language**, choose **English**, **Español**, or **中文**.
+
+- For a new installation, open **Modules & Maintenance**, find **Cell Counting**, and click **Install analysis module**. Project Leap installs the shared analysis environment and model if needed. Wait for **Module ready**.
+- For an installed module, choose **Settings → Software updates → Check for Updates**. The app offers versions listed in its update catalog. A release may appear on GitHub first.
+- If the module needs repair, click **Check and Repair** on the Cell Counting card. The progress bar appears on that card only. Repair restores the installed version.
+
+## Select an image and set up channels
+
+1. Select **Cell Counting** in the sidebar. Click **Choose image…** or drag a multichannel `.tif` or `.tiff` into **Image import**. Use an unsigned 8-bit or 16-bit fluorescence image with DAPI and a separate support marker.
+2. If the file contains multiple image series or time points, select the **Image series** and **Time point** to analyze.
+3. Under **Analysis channels**, check the **DAPI counting channel**. If automatic detection leaves it blank or picks the wrong channel, select the correct source channel.
+4. Choose a different **Support channel** and specify its **Support marker**. Select **eGFP**, **Biocytin**, or **ALDH1L1**, or choose **Custom** and enter a name. The module uses this signal to detect cell bodies and assess fluorescence around nuclei. See [Evidence scope](methods.en.md#evidence-scope) for the limits of marker validation.
 
 <!-- leap-media:start counting-analysis-channels -->
 <a href="images/counting-analysis-channels.png"><img src="images/counting-analysis-channels.png" alt="In this example, C1 is selected for DAPI and C2 for the Biocytin support signal." width="820"></a>
 
 *In this example, C1 is selected for DAPI and C2 for the Biocytin support signal.*
 <!-- leap-media:end counting-analysis-channels -->
+
+### Choose display channels and colors
+
+Under **Display channels and colors**, select at least one channel. Include both DAPI and the support channel if you want to compare them during review. In the editor, you can show or hide only the channels selected here.
+
+Click a channel’s color swatch to open the macOS Colors panel. Pick a color or enter a hexadecimal code under **Color Sliders → RGB Sliders**, then confirm. Click **Reset** on the channel row to restore its default color. These colors affect the review image and the saved overlay. They do not affect automatic detection or counting.
 
 <!-- leap-media:start counting-display-channels -->
 <a href="images/counting-display-channels.png"><img src="images/counting-display-channels.png" alt="C1 and C2 are enabled for display, while C3 is disabled." width="820"></a>
@@ -31,7 +43,9 @@ The application automatically checks the image and calibration before running. M
 
 Click **Start automatic counting**. The application analyzes the selected image and opens the counting editor when it is ready. At this point the objects are available for review; the result has not yet been confirmed.
 
-Use **MIP** to view the maximum-intensity projection across the stack, then move the Z slider to inspect the original planes. The interface displays Z planes starting at 1. On a single plane, a marker appears only when that object has a recorded position on the plane; MIP shows all non-deleted objects. The top-left **Total Astrocyte: N** is the number of accepted cells across the entire session, not a separate count of the current plane.
+Select **MIP** to see the maximum-intensity projection of the stack. For a multiplane image, move the Z slider to inspect the original planes, numbered from 1 in the editor. Each plane shows markers for objects with a recorded position on that plane. The MIP shows all non-deleted objects. **Total Astrocyte: N** counts accepted, non-deleted cells across the entire session, regardless of which plane you are viewing.
+
+Use **View run settings** to check the channel assignments and calibration. These settings are read-only. **Show labels** and **Label size** control the review display. The exported PNG always numbers the counted cells and sets the label size from the image dimensions.
 
 Where cells overlap in the projection, compare the selected channels on the original Z planes to check their positions. Check whether each proposed object corresponds to a cell, whether two records belong to the same cell, and whether an unmarked cell should be added. A single cell can appear on several planes with the same count number. Pinch to zoom, scroll or drag to pan, and press **0** to fit the image to the window.
 
@@ -75,9 +89,19 @@ For a manual point tied to a particular Z plane, add it while viewing that plane
 
 The editor saves a draft as you edit. To create the result files, click **Confirm & save Astrocyte count**. You can leave objects in High Likelihood or Unrecognized; only accepted, non-deleted objects enter the confirmed count. After a successful save, the editor closes and the input area is ready for a new image. If saving fails, the current review session remains open. Further edits to a reopened result remain a draft until you confirm again.
 
-To continue later, open **Jobs & Results**, expand the task, and click **Reopen count** for a confirmed result or **Continue count review** for unfinished review. The editor restores the saved result and an existing draft when present. Use **Open results folder** to access a completed task's files. Confirm the current review before switching to another counting task.
+### Resume a review
 
-Keep the original TIFF available for original-Z viewing and rerunning analysis; original-Z viewing also requires the installed counting runtime. If the file's location changes, use **Locate original image…** in the editor; the application checks the replacement before using it. Saved MIP images and count editing remain available when the original TIFF is unavailable. The session JSON refers to additional files in the task directory, so keep the task data together when retaining an editable result.
+In **Jobs & Results**, expand the task. Choose **Reopen count** for a confirmed result or **Continue count review** for an unfinished review. The editor restores the saved state and loads a draft if one exists. Confirm the current review before switching to another counting task. To view the files for a completed task, click **Open results folder**.
+
+Keep the task data and session images together. The session JSON alone cannot restore an editable count. If the original TIFF is unavailable, you can still review the saved MIP and edit the count while the session images are intact. You need the original TIFF to rerun the analysis and both the TIFF and the installed counting runtime to view the original Z planes. If you move the TIFF, use **Locate original image…** in the editor. Project Leap checks the file before using it.
+
+### Free up storage after review
+
+Once you have confirmed a count and closed the editor, open **Job details** and click **Delete session images** to see how much space you could free. Choose **Cancel** if you may need to review the count again.
+
+**Delete permanently** removes the review projections, composite preview, and 3D segmentation labels shared by all revisions of this task. You can no longer reopen any revision for review or inspect the original segmentation masks, even if you keep the source TIFF. Project Leap asks for confirmation every time.
+
+The original TIFF, confirmed counts, CSV tables, numbered overlays, and session records remain available.
 
 ## Result files
 
@@ -96,10 +120,10 @@ counting/results/
 |---|---|
 | `Cell_Count_Overlay.png` | Full-resolution MIP with the current display-channel composition and the accepted cells numbered. It is not a screenshot of the current Z plane. |
 | `Cell_Counts.csv` | One row per accepted, non-deleted cell. A zero-cell result contains only the column header. |
-| `Cell_Count_Session.json` | All objects, review states, deletion and merge records, display choices, source references, and observation evidence needed to reopen with the associated task data. |
+| `Cell_Count_Session.json` | The objects, review states, deletion and merge records, display choices, source references, and observation evidence for this revision. Reopening requires the associated task data and session images. |
 | `latest.json` | Reference to the most recently confirmed revision. |
 
-The engine also retains analysis, label arrays, observations, and diagnostics in the task's `counting` directory. The [methods page](methods.en.md) explains their scientific roles.
+The task’s `counting` directory also contains the analysis records, observations, and diagnostics. The nuclear and body label arrays remain available until you delete the session images. See [Methods](methods.en.md) for how these files relate to the count.
 
 ### CSV columns
 

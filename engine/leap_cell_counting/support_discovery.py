@@ -342,7 +342,8 @@ def discover_support_bodies(support_zyx, spacing_xyz, *, origin_zyx, source_shap
     raw = np.asarray(support_zyx)
     origin = np.asarray(origin_zyx)
     source_shape = np.asarray(source_shape_zyx)
-    if raw.ndim != 3 or not raw.size or raw.dtype.kind not in "buif" or not np.isfinite(raw).all():
+    if (raw.ndim != 3 or not raw.size or raw.dtype.kind not in "buif"
+            or (raw.dtype.kind not in "iu" and not np.isfinite(raw).all())):
         raise ValueError("Support must be a finite nonempty native ZYX array")
     for value, name in ((origin,"origin_zyx"),(source_shape,"source_shape_zyx")):
         if value.shape != (3,) or value.dtype.kind not in "iu":

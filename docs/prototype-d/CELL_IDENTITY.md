@@ -117,8 +117,16 @@ Merge preserves complete observation payloads, deduplicated by
 The same key with conflicting payloads causes the merge to fail.
 A manually merged cell receives a new opaque ID while source observation
 IDs stay stable. Delete/exclude and undo change cell annotation state without
-rewriting scientific mask files. Session/export/reopen preserves the registry,
-observations, association and per-Z anchor sources.
+rewriting scientific mask files. Confirmed sessions preserve the label registry,
+observations, associations, and per-Z anchor sources.
+
+In Project Leap v1.0.1, **Delete session images** is a separate storage operation.
+It removes the review projections, composite preview, and both label arrays for
+all revisions of a confirmed task. Session JSON files retain their original
+references. If `counting/review-storage.json` exists, the editor blocks review
+for every revision, including while deletion is in progress or incomplete.
+The original TIFF, confirmed counts, CSV files, overlays, and session records
+remain available.
 
 Existing schema1 count records and normal manual edits remain readable.
 Independent body observations enter the accepted, review or excluded cell state

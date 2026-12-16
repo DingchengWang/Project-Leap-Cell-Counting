@@ -2,7 +2,9 @@
 
 [English](methods.en.md) · [使用指南](guide.zh.md) · [仓库首页](../README_中文.md)
 
-模块 **1.0.0** 根据 DAPI 核和辅助通道中独立识别的胞体建立细胞记录。一条记录可以只含核、只含胞体，也可以包含在原图坐标下满足唯一对应关系的核与胞体。最终状态为已接受且未删除的记录，每条计为一个细胞。
+**细胞计数模块 v1.0.1** 沿用 v1.0.0 的计数方法。因此，组件包中 `runtime.json` 的 `scientific_version` 字段仍为 `1.0.0`。
+
+模块在 DAPI 通道中检测细胞核，并在辅助通道中独立检测胞体。一条细胞记录可以只包含细胞核、只包含胞体，也可以包含在原图坐标下唯一对应的细胞核与胞体。每条已接受且未删除的记录计为一个细胞。
 
 下文的“检测记录”指从原图获得的核或胞体检测结果，包括掩膜、位置和测量依据；细胞记录将属于同一细胞的检测记录关联起来。
 
@@ -10,7 +12,7 @@
 
 主软件从无符号 8 位或 16 位多通道 TIFF 中选取一个图像组和一个时间点，向引擎提供 DAPI 通道、与其不同的辅助通道、辅助标记物名称，以及用于显示的通道和颜色。多层图像需要实际 X、Y、Z 物理标定；真实单层图像需要 X、Y 标定，并按可用的平面证据处理。桌面输入检查还要求多层图像的 XY 采样为方形像素。
 
-科学掩膜始终使用原始图像网格，坐标、物理距离和逐 Z 交点均对应原图。辅助标记物名称记录用户对通道的声明；eGFP、Biocytin、ALDH1L1 和自定义名称使用相同的分析规则。显示颜色和通道可见性只改变审核画面。
+科学掩膜始终使用原始图像网格，坐标、物理距离和逐 Z 交点均对应原图。辅助标记物名称记录用户对通道的声明；eGFP、Biocytin、ALDH1L1 和自定义名称使用相同的分析规则。显示颜色和通道可见性会影响审核画面和导出的叠加图，不改变检测结果或分割掩膜。
 
 ## 从整个 Z 堆栈中定位分析区域
 
@@ -72,9 +74,11 @@ DAPI 定位使用 16 像素块统计，在各 Z 层保留超过阈值的信号�
 
 只有未删除且 `status="accepted"` 的细胞计入总数。当核周辅助信号通过接受规则，且算法设定的 XY 搜索区域边界是唯一剩余限制时，`review_hint="likely_astrocyte"` 将该对象列为 High Likelihood，与其他待审核对象区分。这个提示本身不接受对象。[使用指南](guide.zh.md)说明四种界面标记及改变计数的操作。
 
-`labels.npy` 和 `body-labels.npy` 分别保存原图 ZYX 网格上的核标签与胞体标签。标签整数必须与所属文件的标识符一起解释。细胞 ID 标识逻辑记录；可见的 `display_no` 则随当前计数重新生成连续编号。人工接受保留原细胞 ID 和掩膜；人工合并生成新细胞 ID，并保留父对象的来源检测记录。删除和撤销只调整标注，不改写科学掩膜。
+`labels.npy` 和 `body-labels.npy` 分别保存原图 ZYX 网格上的核标签与胞体标签。标签整数必须与所属文件的标识符一起解释。细胞 ID 标识逻辑记录；可见的 `display_no` 则随当前计数重新生成连续编号。人工接受保留原细胞 ID 和掩膜；人工合并生成新细胞 ID，并保留父对象的来源检测记录。在编辑器中删除细胞记录或撤销编辑只会改变标注，分割掩膜保持不变。
 
-`analysis.json` 记录输入、模型、通道选择、物理标定及标签文件注册表；`observations.json` 保留来源检测记录和测得的关联关系；诊断文件和计算记录保留参数与处理证据。确认保存的会话保留全部审核状态及编辑历史，CSV 和编号 PNG 只包含计数对象。会话字段的精确定义见[细胞记录与标签文件](prototype-d/CELL_IDENTITY.md)，导出列见[使用指南](guide.zh.md)。
+`analysis.json` 记录输入图像、模型、通道选择、物理标定及标签文件注册表。`observations.json` 保留来源检测记录和测得的关联关系。诊断文件和计算记录保存处理参数及中间结果。每次确认时，会话文件保存当时的审核状态和来源关联，撤销与重做历史则单独保存在任务草稿中。只有计入总数的细胞才会在 CSV 中占一行，并在 PNG 中标出编号。
+
+在 Project Leap v1.0.1 中，确认“**删除内部会话图像**”后，软件会永久删除该任务所有版本共用的审核投影图、合成预览图以及核与胞体的标签数组。原始 TIFF 和已确认的结果仍会保留。会话记录中仍有指向已删除文件的引用，但无法再打开该任务的任何版本继续审核。字段定义见[细胞记录与标签文件](prototype-d/CELL_IDENTITY.md)，导出列和存储选项见[使用指南](guide.zh.md)。
 
 ## 证据适用范围
 
@@ -84,7 +88,7 @@ DAPI 定位使用 16 像素块统计，在各 Z 层保留超过阈值的信号�
 
 | 工作 | 源码 |
 |---|---|
-| 原图统计与计算定位 | [`source_scan.py`](../engine/leap_cell_counting/source_scan.py)、[`proposals.py`](../engine/leap_cell_counting/proposals.py) |
+| 原图统计与计算定位 | [`source_scan.py`](../engine/leap_cell_counting/source_scan.py)、[`statistics.py`](../engine/leap_cell_counting/statistics.py)、[`counting_stats.c`](../native/counting_stats.c)、[`proposals.py`](../engine/leap_cell_counting/proposals.py) |
 | 模型身份与局部推理 | [`segmentation.py`](../engine/leap_cell_counting/segmentation.py)、[`xy_batch.py`](../engine/leap_cell_counting/xy_batch.py) |
 | 三维范围恢复与重复检测记录协调 | [`native_recovery.py`](../engine/leap_cell_counting/native_recovery.py)、[`label_store.py`](../engine/leap_cell_counting/label_store.py) |
 | 核周辅助信号与独立胞体 | [`support.py`](../engine/leap_cell_counting/support.py)、[`support_discovery.py`](../engine/leap_cell_counting/support_discovery.py)、[`body_pipeline.py`](../engine/leap_cell_counting/body_pipeline.py) |

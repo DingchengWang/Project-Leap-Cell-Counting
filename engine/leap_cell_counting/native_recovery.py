@@ -55,7 +55,7 @@ def _region_record(mask, raw, events, density, box, origin, label_id,
     planes = []
     anchors = {}
     source_z = []
-    for local_z in np.flatnonzero(mask.any(axis=(1, 2))):
+    for local_z in occupied_axes[0]:
         yx = np.argwhere(mask[local_z])
         # Do not return an arithmetic centroid that may fall outside the mask.
         center = yx.mean(axis=0)
@@ -124,13 +124,15 @@ def _axial_search(raw, events, cp, cp_id, spacing, z_scope, cfg):
     envelope = distance <= padding
     ring = ((distance > padding + cfg["xy_background_gap_um"]) &
             (distance <= padding + cfg["xy_background_gap_um"] + cfg["xy_background_width_um"]))
-    record = {"cp_xy_id": cp_id, "envelope_area_pixels": int(envelope.sum()),
-              "background_ring_area_pixels": int(ring.sum()),
+    envelope_area = int(envelope.sum())
+    ring_area = int(ring.sum())
+    record = {"cp_xy_id": cp_id, "envelope_area_pixels": envelope_area,
+              "background_ring_area_pixels": ring_area,
               "xy_envelope_padding_um": padding,
               "xy_background_gap_um": cfg["xy_background_gap_um"],
               "xy_background_width_um": cfg["xy_background_width_um"],
               "cp_source_z_bounds_local": list(z_scope)}
-    if not ring.any():
+    if not ring_area:
         record.update(status="insufficient_spatial_background", associated_events_local=[list(z_scope)],
                       other_axial_events_for_investigation=[], endpoint_evidence_available=False)
         return envelope, [tuple(z_scope)], record
@@ -155,7 +157,7 @@ def _axial_search(raw, events, cp, cp_id, spacing, z_scope, cfg):
         return envelope, [(0, raw.shape[0])], record
     median = float(np.median(smooth[external]))
     mad = float(np.median(np.abs(smooth[external] - median)) * 1.4826)
-    quantization_floor = 1.0 / max(int(envelope.sum()), int(ring.sum()))
+    quantization_floor = 1.0 / max(envelope_area, ring_area)
     scale = max(mad, quantization_floor)
     positive_reference_fraction = float(np.mean(smooth[external] > 0))
     record.update(external_contrast_median=median, external_contrast_mad=mad,
@@ -227,7 +229,7 @@ def recover_native_3d(raw_zyx, spacing_xyz, xy_labels, origin_zyx=(0, 0, 0),
         raise ValueError("raw_zyx must be a nonempty native ZYX array")
     if cp.shape != raw.shape[1:] or not np.issubdtype(cp.dtype, np.integer) or np.any(cp < 0):
         raise ValueError("xy_labels must be nonnegative integer labels on matching native XY")
-    if not np.isfinite(raw).all() or origin.shape != (3,):
+    if (raw.dtype.kind not in "iu" and not np.isfinite(raw).all()) or origin.shape != (3,):
         raise ValueError("Finite native DAPI and a ZYX source origin are required")
     if len(spacing_xyz) != 3:
         raise ValueError("Actual XYZ calibration is required")
@@ -285,8 +287,11 @@ def recover_native_3d(raw_zyx, spacing_xyz, xy_labels, origin_zyx=(0, 0, 0),
     if not 0 < minimum_overlap <= 1:
         raise ValueError("CP projected-overlap fraction must be in (0,1]")
     for cp_id in cp_ids_present:
-        cp_area = int(np.count_nonzero(cp == cp_id))
-        for family_id in np.unique(families[z_scope[0]:z_scope[1], cp == cp_id]):
+        cp_membership = cp == cp_id
+        cp_area = int(np.count_nonzero(cp_membership))
+        family_ids = np.unique(families[z_scope[0]:z_scope[1], cp_membership])
+        del cp_membership
+        for family_id in family_ids:
             if not family_id:
                 continue
             box = boxes[int(family_id)-1]
