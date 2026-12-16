@@ -19,7 +19,7 @@
 请在配备 Apple 芯片、运行 macOS 27 或更高版本的 Mac 上下载并安装 [Project Leap](https://dingchengwang.github.io/Project-Leap/zh/downloads/)。
 
 - 首次安装时，打开“**功能与维护**”，在“**细胞计数**”下点击“**安装分析模块**”。待界面显示“**模块已就绪**”后，从侧边栏打开“**细胞计数**”。
-- 如果已安装模块，请进入“**设置 → 软件更新 → 检查更新**”。新版本在 GitHub 发布后，还需加入 Project Leap 的更新目录，才能通过软件在线安装或更新。
+- 如果已安装模块，请进入“**设置 → 软件更新 → 检查更新**”。
 
 [使用指南](docs/guide.zh.md)介绍如何设置通道、审核计数和解读结果文件。[计数方法](docs/methods.zh.md)说明如何定位细胞核与胞体、判断两者的对应关系并统计已接受的记录。字段定义和文件格式见[细胞记录与标签文件](docs/prototype-d/CELL_IDENTITY.md)。
 

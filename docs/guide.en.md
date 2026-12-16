@@ -2,14 +2,14 @@
 
 [中文](guide.zh.md) · [Methods](methods.en.md) · [Repository home](../README.md) · [Project Leap website](https://dingchengwang.github.io/Project-Leap/en/)
 
-This guide covers **Cell Counting v1.0.1** and shows the English interface in **Project Leap v1.0.1**. The color picker and session image controls described below are features of the desktop app.
+This guide covers **Cell Counting v1.0.1** and shows the English interface in **Project Leap v1.0.1**.
 
 ## Install or update Cell Counting
 
 [Download Project Leap](https://dingchengwang.github.io/Project-Leap/en/downloads/) for an Apple Silicon Mac running macOS 27 or later. Under **Settings → Language & appearance → Interface language**, choose **English**, **Español**, or **中文**.
 
 - For a new installation, open **Modules & Maintenance**, find **Cell Counting**, and click **Install analysis module**. Project Leap installs the shared analysis environment and model if needed. Wait for **Module ready**.
-- For an installed module, choose **Settings → Software updates → Check for Updates**. The app offers versions listed in its update catalog. A release may appear on GitHub first.
+- For an installed module, choose **Settings → Software updates → Check for Updates**.
 - If the module needs repair, click **Check and Repair** on the Cell Counting card. The progress bar appears on that card only. Repair restores the installed version.
 
 ## Select an image and set up channels
@@ -29,7 +29,7 @@ This guide covers **Cell Counting v1.0.1** and shows the English interface in **
 
 Under **Display channels and colors**, select at least one channel. Include both DAPI and the support channel if you want to compare them during review. In the editor, you can show or hide only the channels selected here.
 
-Click a channel’s color swatch to open the macOS Colors panel. Pick a color or enter a hexadecimal code under **Color Sliders → RGB Sliders**, then confirm. Click **Reset** on the channel row to restore its default color. These colors affect the review image and the saved overlay. They do not affect automatic detection or counting.
+Click a channel’s color swatch to open the macOS Colors panel. Pick a color or enter a hexadecimal code under **Color Sliders → RGB Sliders**, then confirm. Click **Reset** on the channel row to restore its default color. These colors apply to the review image and the saved overlay.
 
 <!-- leap-media:start counting-display-channels -->
 <a href="images/counting-display-channels.png"><img src="images/counting-display-channels.png" alt="C1 and C2 are enabled for display, while C3 is disabled." width="820"></a>

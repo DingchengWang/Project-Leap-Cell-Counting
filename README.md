@@ -19,7 +19,7 @@ The [user guide](docs/guide.en.md) shows the interface in **Project Leap v1.0.1*
 [Download Project Leap](https://dingchengwang.github.io/Project-Leap/en/downloads/) for an **Apple Silicon Mac running macOS 27 or later**.
 
 - To install the module, open **Modules & Maintenance**, find **Cell Counting**, and click **Install analysis module**. When **Module ready** appears, select **Cell Counting** in the sidebar.
-- To update an installed module, go to **Settings → Software updates → Check for Updates**. New versions appear in the app once they enter its update catalog. A release may appear on GitHub first.
+- To update an installed module, go to **Settings → Software updates → Check for Updates**.
 
 Use the [user guide](docs/guide.en.md) to set up channels, review detections, and interpret the output files. [Methods](docs/methods.en.md) explains how the module locates nuclei and cell bodies, associates them, and counts accepted records. See [Cell records and label files](docs/prototype-d/CELL_IDENTITY.md) for field definitions and file conventions.
 

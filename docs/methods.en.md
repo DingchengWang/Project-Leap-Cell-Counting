@@ -2,9 +2,7 @@
 
 [中文](methods.zh.md) · [User guide](guide.en.md) · [Repository home](../README.md)
 
-**Cell Counting v1.0.1** uses the same counting method as v1.0.0. The `scientific_version` field in the module’s `runtime.json` therefore remains `1.0.0`.
-
-The module detects nuclei in the DAPI channel and independently detects cell bodies in the support channel. A cell record can contain a nucleus alone, a body alone, or a nucleus and a body that match uniquely in the original image coordinates. Each accepted, non-deleted record contributes one to the total.
+**Cell Counting v1.0.1** detects nuclei in the DAPI channel and independently detects cell bodies in the support channel. A cell record can contain a nucleus alone, a body alone, or a nucleus and a body that match uniquely in the original image coordinates. Each accepted, non-deleted record contributes one to the total.
 
 Here, an observation is a record of a detected nucleus or body, including its mask, position, and measured evidence. A cell record links observations assigned to the same cell.
 
@@ -12,7 +10,7 @@ Here, an observation is a record of a detected nucleus or body, including its ma
 
 The application supplies one image series and one time point from an unsigned 8-bit or 16-bit multichannel TIFF. The request identifies a DAPI channel, a different support channel, its declared marker, and the channels and colors used for display. Multiplane data require actual X, Y, and Z physical calibration; a genuine single-plane input requires X and Y calibration and is processed with its available planar evidence. The desktop input check also requires square XY sampling for multiplane images.
 
-All scientific masks use the original image grid. Coordinates, physical distances, and source-Z intersections remain tied to that grid. The support marker name records the user's channel declaration; eGFP, Biocytin, ALDH1L1, and custom names use the same analysis rules. Display colors and channel visibility affect the review image and the exported overlay. They do not change the detections or segmentation masks.
+All scientific masks use the original image grid. Coordinates, physical distances, and source-Z intersections remain tied to that grid. The support marker name records the user's channel declaration; eGFP, Biocytin, ALDH1L1, and custom names use the same analysis rules. Display colors and channel visibility control only the review image and the exported overlay.
 
 ## Locate signal across the stack
 
@@ -74,7 +72,7 @@ The cell's per-Z anchor uses a real observation on that layer, preferring body e
 
 Only non-deleted cells with `status="accepted"` contribute to the count. `review_hint="likely_astrocyte"` separates High Likelihood from the remaining review objects when the nuclear support rule passes and the boundary of the algorithm-defined XY search region is the sole remaining limitation. The hint does not accept a cell. The [user guide](guide.en.md) explains the four displayed labels and the actions that change the count.
 
-`labels.npy` and `body-labels.npy` store separate nuclear and body labels on the source ZYX grid. A label integer is meaningful only together with its artifact ID. Cell IDs identify the logical records; the visible `display_no` is regenerated as consecutive count numbers. Manual acceptance preserves the cell ID and original masks. A manual merge receives a new cell ID and retains the parent observations. Deleting a cell record in the editor or undoing an edit changes the annotations and leaves the segmentation masks intact.
+`labels.npy` and `body-labels.npy` store separate nuclear and body labels on the source ZYX grid. A label integer is meaningful only together with its artifact ID. Cell IDs identify the logical records; the visible `display_no` is regenerated as consecutive count numbers. Manual acceptance preserves the cell ID and original masks. A manual merge receives a new cell ID and retains the parent observations. Deleting a cell record or undoing an edit updates the annotations. The segmentation masks serve as the original detection evidence.
 
 `analysis.json` records the image, model, channel selections, calibration, and label registry. `observations.json` retains the source observations and measured associations. The diagnostics and work ledgers record processing parameters and intermediate evidence. Each confirmed session preserves the review state and source associations at the time of confirmation. The task draft stores the undo and redo history separately. Only counted cells appear as rows in the CSV and as numbered markers in the PNG.
 
